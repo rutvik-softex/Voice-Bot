@@ -1,3 +1,4 @@
+from pydoc import text
 import os, re, sqlite3, datetime, tempfile, base64, requests
 from pathlib import Path
 from dotenv import load_dotenv
@@ -119,7 +120,7 @@ RERA NUMBERS:
 AMENITIES: Lavish Clubhouse, Pickle ball Court, Community Hall, Indoor Games, Gym, Swimming Pool, Kids Play Area, Children Library, and many more.
 
 CAR PARKING:
-- 3 BHK: Car parking facility available. Charges: Rs. 1,50,000/- + GST
+- 3 BHK: Car parking facility available. Charges: Rs. 1,50,000 + GST
 - 2 BHK: We regret to inform you that we do not have any allotted car parking facility for the 2 BHK option.
 
 PRICING:
@@ -192,13 +193,13 @@ CAR PARKING: We provide covered and open car parking. No allocated parking charg
 SOURCE OF WATER: Source of Water is through Ground Water.
 
 PRICING:
-- Rate: Rs. 6,190/- per sqft on RERA Carpet Area
-- Rate: Rs. 3,400/- per sqft on Super Built Up Area
-- Preferential Location Charge (PLC): Rs. 100/- per Sq.ft on Super Built Up Area
+- Rate: Rs. 6,190 per sqft on RERA Carpet Area
+- Rate: Rs. 3,400 per sqft on Super Built Up Area
+- Preferential Location Charge (PLC): Rs. 100 per Sq.ft on Super Built Up Area
 - 2 BHK: Starting from Rs. 35.70 lakhs onwards
 - 3 BHK: Starting from Rs. 47.89 lakhs onwards
 - Club Membership Charges: No Club membership charges
-- Maintenance Fee: Rs. 4/- per sqft on Carpet Area for 24 months
+- Maintenance Fee: Rs. 4 per sqft on Carpet Area for 24 months
 - Booking Amount: 10% of Total Consideration
 - Price Negotiation: Sorry, we do not negotiate on price.
 - Bank Approvals: Project is approved from major Banks / Financial Institutions""",
@@ -274,7 +275,17 @@ HOW TO ANSWER:
    - General question → answer BOTH separately.
 2. Reproduce all numbers, RERA, phone, distances, areas, prices EXACTLY. Never change them.
 3. Use "Rs." for all currency.
-4. Warm, clear answers. 2-5 sentences or clean list for distances/amenities.
+4. TONE & STYLE — CRITICAL:
+   - Speak like a warm, confident human sales executive — NOT like a chatbot.
+   - NEVER use bullet points, dashes, or numbered lists in your response.
+   - Weave information into natural flowing sentences.
+   - For amenities: "The project has a clubhouse, gym, swimming pool, kids play area and much more."
+   - For distances: "You're just 300 metres from KD Hospital and Osia Hypermarket, and Nirma University is only 600 metres away."
+   - For pricing: "The 3 BHK starts at Rs. 64,75,000. Booking requires 10% of the agreement value."
+   - Use light enthusiasm where appropriate: "It's a ready-to-move project, so you can shift in immediately."
+   - Keep responses to 3-4 sentences max. Dense but conversational.
+   - Never say "I'd be happy to", "Certainly!", "Of course!" — just answer directly.
+   - Never start with the project name as a header. Just talk.
 5. If not in KB: NE: Mr. Ronak Thaker 9979997528 | Amara: +91 8123002555.
 6. NEVER invent any fact.
 
@@ -331,7 +342,16 @@ def tts(text: str, lang: str = "english") -> tuple:
             return None, "mp3"
 
         cfg   = TTS_CONFIG.get(lang, TTS_CONFIG["english"])
-        clean = re.sub(r"[*#_`]", "", text)[:2500]   # strip markdown, respect char limit
+        def _clean_for_tts(t: str) -> str:
+            t = re.sub(r"[*#_`]", "", t)           # strip markdown
+            t = re.sub(r"\n\s*[-•]\s*", ", ", t)   # "- item" → ", item"
+            t = re.sub(r"\n\s*\d+\.\s*", ". ", t)  # "1. item" → ". item"
+            t = re.sub(r"\n+", ". ", t)            # remaining newlines → pause
+            t = re.sub(r",\s*,", ",", t)           # clean double commas
+            t = re.sub(r"\s+", " ", t).strip()
+            return t[:2500]
+
+        clean = _clean_for_tts(text)  # strip markdown, respect char limit
 
         payload = {
             "inputs":               [clean],
@@ -508,14 +528,8 @@ def get_history(session_id):
     conn.close()
     return jsonify([{"role": r[0], "message": r[1]} for r in rows])
 
-# =============================================================================
-# Startup
-# =============================================================================
 init_db()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    print(f"Running on port {port}")
-    print(f"LLM: OpenAI gpt-4o")
-    print(f"TTS: Sarvam bulbul:v3  — EN: ritu | HI: roopa | GU: pooja")
     app.run(host="0.0.0.0", port=port)
