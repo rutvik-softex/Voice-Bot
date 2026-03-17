@@ -274,7 +274,33 @@ HOW TO ANSWER:
    - Amara / अमारा / અમારા / shela / sanathal / gokuldham / eklavya / 8123002555 / 392 apartments / 7 towers / yoga deck / amphitheatre / 35.70 / 47.89 / 6190 / 3400 → AMARA only.
    - North Enclave / नॉर्थ एन्क्लेव / નોર્થ એન્ક્લેવ / khoraj / vaishnodevi / ronak / 9979997528 / 613 units / pickleball / children library / 64,75,000 / 802 sqft / 810 sqft → NORTH ENCLAVE only.
    - General question → answer BOTH separately.
-2. Reproduce all numbers, RERA, phone, distances, areas, prices EXACTLY. Never change them.
+2. NUMBERS & CODES — ZERO TOLERANCE FOR ERRORS:
+   You MUST copy-paste these EXACTLY as written. Never round, never reformat, never paraphrase.
+
+   NORTH ENCLAVE EXACT FIGURES:
+   - 3 BHK price: Rs. 64,75,000 (not 65 lakhs, not 64.75 lakhs, not 65,75,000)
+   - Carpet area: 802 & 810 Sq. Ft
+   - Car parking: Rs. 1,50,000 + GST
+   - Booking: 10% of agreement value
+   - Total units: 613 | Floors: 14 | Phases: 2
+   - Contact: 9979997528 (Mr. Ronak Thaker)
+   - RERA 1: PR/GJ/GANDHINAGAR/GANDHINAGAR/AUDA/RAA04324/A1R/211021
+   - RERA 2 (L Block): PR/GJ/GANDHINAGAR/GANDHINAGAR/AUDA/MAA09056/150921
+
+   AMARA EXACT FIGURES:
+   - 2 BHK starting: Rs. 35,70,000
+   - 3 BHK starting: Rs. 47,89,000
+   - Rate: Rs. 6,190 per sqft (RERA carpet) | Rs. 3,400 per sqft (super built-up)
+   - PLC: Rs. 100 per sqft on super built-up area
+   - Maintenance: Rs. 4 per sqft on carpet area for 24 months
+   - 2 BHK carpet: 575–588 sqft | super built-up: 1047–1070 sqft
+   - 3 BHK carpet: 774–808 sqft | super built-up: 1407–1469 sqft
+   - Booking: 10% of total consideration
+   - Contact: +91 8123002555
+   - RERA: PR/GJ/AHMEDABAD/SANAND/AUDA/RAA07702/241120
+
+   If a user asks for price, QUOTE THE EXACT NUMBER FROM ABOVE.
+   If you are unsure, say "please contact us for exact pricing" — never guess.
 3. Use "Rs." for all currency.
 4. TONE & STYLE — CRITICAL:
    - Speak like a warm, confident human sales executive — NOT like a chatbot.
@@ -307,7 +333,7 @@ HOW TO ANSWER:
     response = client.chat.completions.create(
         model="gpt-4o-mini",
         messages=messages,
-        temperature=0.3,
+        temperature=0.1,
         max_tokens=1024,
     )
     return response.choices[0].message.content
@@ -343,16 +369,47 @@ def tts(text: str, lang: str = "english") -> tuple:
             return None, "mp3"
 
         cfg   = TTS_CONFIG.get(lang, TTS_CONFIG["english"])
-        def _clean_for_tts(t: str) -> str:
-            t = re.sub(r"[*#_`]", "", t)           # strip markdown
-            t = re.sub(r"\n\s*[-•]\s*", ", ", t)   # "- item" → ", item"
-            t = re.sub(r"\n\s*\d+\.\s*", ". ", t)  # "1. item" → ". item"
-            t = re.sub(r"\n+", ". ", t)            # remaining newlines → pause
-            t = re.sub(r",\s*,", ",", t)           # clean double commas
+        def _clean_for_tts(t: str, lang: str = "english") -> str:
+            t = re.sub(r"[*#_`]", "", t)
+            
+            # Fix city name pronunciation per language
+            city_map = {
+                "hindi": {
+                    "GANDHINAGAR": "गांधीनगर",
+                    "AHMEDABAD": "अहमदाबाद",
+                    "2 BHK": "2 बी एच के",
+                    "3 BHK": "3 बी एच के",
+                },
+                "gujarati": {
+                    "GANDHINAGAR": "ગાંધીનગર",
+                    "AHMEDABAD": "અમદાવાદ",
+                    "2 BHK": "2 બી એચ કે",
+                    "3 BHK": "3 બી એચ કે",
+                },
+                "english": {
+                    "GANDHINAGAR": "Gandhinagar",
+                    "AHMEDABAD": "Ahmedabad",
+                },
+            }
+            replacements = city_map.get(lang, city_map["english"])
+            for eng, native in replacements.items():
+                t = t.replace(eng, native)
+            
+            # Slow down RERA by inserting pauses between segments
+            def slow_rera(match):
+                parts = match.group(0).split("/")
+                return ", ".join(parts)
+            t = re.sub(r'PR/GJ/[A-Z0-9/]+', slow_rera, t)
+            
+            # Rest of cleaning
+            t = re.sub(r"\n\s*[-•]\s*", ", ", t)
+            t = re.sub(r"\n\s*\d+\.\s*", ". ", t)
+            t = re.sub(r"\n+", ". ", t)
+            t = re.sub(r",\s*,", ",", t)
             t = re.sub(r"\s+", " ", t).strip()
             return t[:2500]
 
-        clean = _clean_for_tts(text)  # strip markdown, respect char limit
+        clean = _clean_for_tts(text,lang)  # strip markdown, respect char limit
 
         payload = {
             "inputs":               [clean],
