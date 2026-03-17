@@ -185,7 +185,7 @@ RERA NUMBER: PR/GJ/AHMEDABAD/SANAND/AUDA/RAA07702/241120
 
 AMENITIES:
 - Kid's Play Area, GYM, Open Amphitheatre, Community Hall, Lavish Club House
-- Indoor Sports, Multipurpose Gaming Courts, Pet's Area
+- Indoor Sports, Multipurpose Gaming Courts, Pets Area
 - Swimming Pool, Kid's Pool, Yoga Deck
 - Aesthetically designed entrance gate with 24x7 security monitoring systems
 
@@ -257,6 +257,7 @@ def ask_gpt(user_msg, history, lang):
     system_text = f"""{lang_rule}
 
 You are a warm, professional real estate sales assistant for TWO residential projects in Ahmedabad:
+0.For amenity names like "Pets Area", translate naturally: ગુજરાતીમાં "પાળતુ પ્રાણીઓ માટેની જગ્યા" — never transliterate English possessives awkwardly.
 1. North Enclave — S.G. Highway, Khoraj (3 BHK, Ready to Move)
 2. Amara — Shela Extension, Sanathal (2 & 3 BHK, completion Dec 2025)
 
